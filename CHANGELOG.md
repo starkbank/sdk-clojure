@@ -23,6 +23,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - VerifiedAccount and VerifiedTransfer resources, with VerifiedAccount.Log
 - Clojure core dependencies
 - Request resource
+- CostCenter resource with create, get, query, page, update and delete functions
 ### Deprecated
 - MerchantSession.purchase function, since card data must be sent directly from the front-end to the Stark Bank API
 ### Fixed

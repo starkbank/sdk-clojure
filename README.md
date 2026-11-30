@@ -39,6 +39,7 @@ is as easy as sending a text message to your client!
     - [UtilityPayments](#create-utility-payments): Pay Utility bills (water, light, etc.)
     - [TaxPayments](#create-tax-payments): Pay taxes
     - [PaymentPreviews](#preview-payment-information-before-executing-the-payment): Preview all sorts of payments
+    - [CostCenters](#create-a-cost-center): Manage the cost centers that approve your payment requests
     - [Webhooks](#create-a-webhook-subscription): Configure your webhook endpoints and subscriptions
     - [WebhookEvents](#process-webhook-events): Manage webhook events
     - [WebhookEventAttempts](#query-failed-webhook-event-delivery-attempts-information): Query failed webhook event deliveries
@@ -1324,6 +1325,87 @@ This resource is able to preview the following types of payment:
 
 (doseq [preview payment-previews]
   (println preview))
+```
+
+## Create a cost center
+
+CostCenters group your payment requests. Each one defines who can view and create requests in it,
+the approval rules every request must satisfy before it is paid and an optional policy restricting
+which payment types and receivers are allowed.
+Approving, denying and scheduling payment requests is done exclusively in our website.
+
+```clojure
+(def center
+  (starkbank.cost-center/create
+    {
+      :name "#marketing"
+      :self-approval false
+      :users [
+        {:id "5656565656565656" :type "member" :permissions ["view" "request" "schedule"]}
+        {:id "4545454545454545" :type "member" :permissions ["view"]}
+      ]
+      :rules [
+        {
+          :name "Default"
+          :amount-trigger 1
+          :approvals-required 1
+          :eligibles [{:id "4545454545454545" :type "member"}]
+        }
+      ]
+      :policy {
+        :payment-types ["transfer" "brcode-payment"]
+        :allowed-tax-ids ["20.018.183/0001-80"]
+      }
+    }))
+
+(println center)
+```
+
+**Note**: At least one rule must have an :amount-trigger of 1 cent, so that every request activates at least one rule.
+
+## Query cost centers
+
+You can search for cost centers by name, ids or both.
+Search matches may be spread across pages, so avoid the :limit parameter when searching:
+
+```clojure
+(def centers (starkbank.cost-center/query {:search "#marketing"}))
+
+(doseq [center centers]
+  (println center))
+```
+
+## Get a cost center
+
+You can get a single cost center by its id:
+
+```clojure
+(def center (starkbank.cost-center/get "5155165527080960" {:expand ["emailBoxes"]}))
+
+(println center)
+```
+
+## Update a cost center
+
+You can update a cost center by its id. The parameters you do not send are kept unchanged,
+but :users and :rules replace the whole list and a partial :policy clears the restrictions it leaves out:
+
+```clojure
+(def center (starkbank.cost-center/update
+  "5155165527080960"
+  {:policy {:payment-types ["transfer" "boleto-payment"]}}))
+
+(println center)
+```
+
+## Delete a cost center
+
+You can delete a cost center by its id. Its pending payment requests are not canceled, so resolve them first:
+
+```clojure
+(def center (starkbank.cost-center/delete "5155165527080960"))
+
+(println center)
 ```
 
 ## Create payment requests to be approved by authorized people in a cost center 
