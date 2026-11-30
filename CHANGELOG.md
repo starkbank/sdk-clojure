@@ -23,6 +23,9 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - VerifiedAccount and VerifiedTransfer resources, with VerifiedAccount.Log
 - Clojure core dependencies
 - Request resource
+- FixedInvestment resource with create, get, query, page, patch and position functions, and FixedInvestment log sub-resource
+### Changed
+- starkcore to v0.3.0
 ### Deprecated
 - MerchantSession.purchase function, since card data must be sent directly from the front-end to the Stark Bank API
 ### Fixed

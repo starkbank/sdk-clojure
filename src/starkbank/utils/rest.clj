@@ -35,6 +35,10 @@
   (rest/post-multi (.host settings) (.sdk-version settings) user resource-name payload query (.api-version settings) (.language settings) (.timeout settings))
   )
 
+(defn patch-multi [user resource-name payload query]
+  (rest/patch-multi (.host settings) (.sdk-version settings) user resource-name payload query (.api-version settings) (.language settings) (.timeout settings))
+  )
+
 (defn post-single [user resource-name payload query]
   (rest/post-single (.host settings) (.sdk-version settings) user resource-name payload query (.api-version settings) (.language settings) (.timeout settings))
   )
