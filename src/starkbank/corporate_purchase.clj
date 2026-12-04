@@ -126,7 +126,7 @@
 
   ## Parameters (required):
     - `content` [string]: response content from request received at user endpoint (not parsed)
-    - `signature` [string]: base-64 digital signature received at response header \"Digital-Signature\"
+    - `signature` [string]: base-64 digital signature received at response header \"digital-signature\"
 
   ## Options:
     - `:user` [Project or Organization, default nil]: Project or Organization map returned from starkbank.user/project or starkbank.user/organization. Only necessary if starkbank.settings/user has not been set.

@@ -1438,13 +1438,20 @@ It's easy to process events that have arrived in your webhook. Remember to pass 
 signature header so the SDK can make sure it's really StarkBank that has sent you
 the event.
 
+In the HTTP/2 protocol, header names always arrive in lowercase
+(RFC 9113 §8.2.1). Therefore, the signature header appears as
+`digital-signature` instead of `Digital-Signature`. When looking it up, do not
+distinguish between uppercase and lowercase letters, as in the example below;
+otherwise, your endpoint may reject valid events for considering the signature
+missing.
+
 ```clojure
 (def response (listen)); this is the function you made to get the events posted to your webhook
 
 (def event
   (starkbank.event/parse
     (:content response)
-    (:Digital-Signature (:headers response))))
+    (get-in response [:headers "digital-signature"]))) ; Ring delivers header names in lowercase
 
 (println event)
 ```
