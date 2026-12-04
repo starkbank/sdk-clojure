@@ -1428,7 +1428,7 @@ the event.
 (def event
   (starkbank.event/parse
     (:content response)
-    (:Digital-Signature (:headers response))))
+    (get-in response [:headers "digital-signature"])))
 
 (println event)
 ```
