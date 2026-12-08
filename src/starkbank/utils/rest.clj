@@ -1,5 +1,7 @@
 (ns starkbank.utils.rest
   (:require
+   [core-clojure.utils.case :refer [cast-keys-to-kebab json-to-map]]
+   [core-clojure.utils.request :as request]
    [core-clojure.utils.rest :as rest]
    [starkbank.settings :refer [settings]]))
 
@@ -26,6 +28,17 @@
 (defn get-public-key [user] 
   (rest/get-public-key (.host settings) (.sdk-version settings) user (.api-version settings) (.language settings) (.timeout settings))
 )
+
+(defn get-public-keys
+  "Every Stark Bank public key PEM the API lists, newest first, up to ten."
+  [user]
+  (->> (request/fetch (.host settings) (.sdk-version settings) user :get "public-key" "" {:limit 10}
+                      (.api-version settings) (.language settings) (.timeout settings) "" true)
+       :content
+       json-to-map
+       cast-keys-to-kebab
+       :public-keys
+       (mapv :content)))
 
 (defn post [user resource-name payload query]
   (rest/post (.host settings) (.sdk-version settings) user resource-name payload query (.api-version settings) (.language settings) (.timeout settings))

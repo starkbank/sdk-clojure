@@ -29,6 +29,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 ### Fixed
 - put-raw was calling the core's patch-raw, so every PUT issued by the SDK was sent as a PATCH
 - core dependency now points at com.starkinfra/starkcore, since org.clojars.stark-mtkgs/core-clojure 0.1.0 is not published anywhere and left the project unbuildable
+### Changed
+- Event.parse and CorporatePurchase.parse fetch up to 10 Stark public keys on every call and accept a signature made by any of them
 
 ## [2.5.2] - 2021-11-10
 ### Changed
