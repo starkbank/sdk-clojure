@@ -30,6 +30,7 @@ is as easy as sending a text message to your client!
     - [Transfers](#create-transfers): Wire transfers (TED and manual Pix)
     - [DictKeys](#get-dict-key): Pix Key queries to use with Transfers
     - [Institutions](#query-bacen-institutions): Instutitions recognized by the Central Bank
+    - [PublicKeys](#query-stark-bank-public-keys): Public keys used by Stark Bank to sign its responses
     - [Invoices](#create-invoices): Reconciled receivables (dynamic PIX QR Codes)
     - [Deposits](#query-deposits): Other cash-ins (static PIX QR Codes, manual PIX, etc)
     - [Boletos](#create-boletos): Boleto receivables
@@ -528,6 +529,21 @@ To take a look at the Pix keys linked to your workspace, just run the following:
 (def institutions (institution/query {:search "stark"}))
 (println institutions)
  ```
+
+## Query Stark Bank public keys
+
+You can query the public keys Stark Bank uses to sign its responses, such as webhook messages.
+The most recent one is the key currently in use; older ones verify older messages.
+
+```clojure
+(ns my-lib.core
+  (:require [starkbank.public-key :as public-key]))
+
+(doseq [key (public-key/query {:limit 1})]
+  (println (:content key)))
+```
+
+To page manually, use `public-key/page` with `:cursor` and `:limit`; it returns a map with `:content` and `:cursor`.
 
 ## Create invoices
 
