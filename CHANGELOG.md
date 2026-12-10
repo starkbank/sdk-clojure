@@ -36,6 +36,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 ### Fixed
 - put-raw was calling the core's patch-raw, so every PUT issued by the SDK was sent as a PATCH
 - core dependency now points at com.starkinfra/starkcore, since org.clojars.stark-mtkgs/core-clojure 0.1.0 is not published anywhere and left the project unbuildable
+- Event and CorporatePurchase required starkbank.utils.parse, which lived under test/, so a jar built from src could not load them; they now use the same functions from core-clojure.utils.case
 
 ## [2.5.2] - 2021-11-10
 ### Changed

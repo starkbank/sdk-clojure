@@ -1,5 +1,5 @@
 (ns starkbank.utils.signature
-  (:require [starkbank.utils.parse :refer [json-to-map transform-keys-to-kebab]]
+  (:require [core-clojure.utils.case :refer [cast-keys-to-kebab json-to-map]]
             [starkbank.utils.rest :refer [get-public-keys]])
   (:import [com.starkbank.ellipticcurve Ecdsa PublicKey Signature]
            [com.starkbank.ellipticcurve.utils ByteString]))
@@ -39,6 +39,6 @@
 (defn verify-signature
   [content signature user ]
   (if (signed-by-stark? content signature user)
-    (:event (transform-keys-to-kebab (json-to-map content)))
+    (:event (cast-keys-to-kebab (json-to-map content)))
     (throw (IllegalArgumentException. "Provided signature and content do not match Stark Bank public key")))
   )
