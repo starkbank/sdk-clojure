@@ -129,12 +129,10 @@
     - `signature` [string]: base-64 digital signature received at response header \"digital-signature\"
 
   ## Parameters (optional):
-    - `cache-pid` [PID, default nil]: PID of the process that holds the public key cache, returned on previous parses. If not provided, a new cache process will be generated.
     - `user` [Project]: Project map returned from StarkBank.project(). Only necessary if default project has not been set in configs.
 
   ## Return:
-    - Event map with updated attributes
-    - Cache PID that holds the Stark Bank public key in order to avoid unnecessary requests to the API on future parses"
+    - Event map with updated attributes"
   ([content, signature]
    (-> (verify-signature content signature @credentials)))
 
