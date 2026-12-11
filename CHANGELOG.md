@@ -13,6 +13,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 
 
 ## [Unreleased]
+
+## [2.6.0] - 2026-12-11
 ### Added
 - PublicKey resource with query and page methods
 - Transfer.Rule, Invoice.Rule, BrcodePayment.Rule, DynamicBrcode.Rule and MerchantSession.AllowedInstallment sub-resources
