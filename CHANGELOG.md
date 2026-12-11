@@ -24,11 +24,19 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - VerifiedAccount and VerifiedTransfer resources, with VerifiedAccount.Log
 - Clojure core dependencies
 - Request resource
+- CorporatePurchase.parse fetches up to 10 Stark public keys on every call and accepts a signature made by any of them; it skips a key the library cannot read, treats a malformed signature as invalid without requesting the keys, and raises an ex-info with the unknownError code when the key request fails or its response is unusable (except a 400 or 500 with a JSON object body, which raises the core's ex-info)
+### Changed
+- Event.parse fetches up to 10 public keys instead of only the newest one
+- Event.parse skips a listed public key the library cannot read (invalid PEM, RSA, Ed25519, P-256, a DER of the wrong structure or an entry without content) instead of failing
+- Event.parse raises the invalid-signature error for a malformed signature without requesting the keys, instead of a raw exception
+- Event.parse raises an ex-info with the unknownError code when the public key response has no publicKeys list or is not JSON, when the request fails, or when a failed request has a body that is not a JSON object (except a 400 or 500 with a JSON object body, which raises the core's ex-info), so a failed fetch is never reported as an invalid signature
+- Event.parse raises an ex-info with the unknownError code, keeping the core's message, when the user, the environment or the private key is missing or invalid (for example "please set an environment"), where it raised the core's IllegalArgumentException; the core validates them inside the same call that requests the keys, so CorporatePurchase.parse behaves the same
 ### Deprecated
 - MerchantSession.purchase function, since card data must be sent directly from the front-end to the Stark Bank API
 ### Fixed
 - put-raw was calling the core's patch-raw, so every PUT issued by the SDK was sent as a PATCH
 - core dependency now points at com.starkinfra/starkcore, since org.clojars.stark-mtkgs/core-clojure 0.1.0 is not published anywhere and left the project unbuildable
+- Event and CorporatePurchase required starkbank.utils.parse, which lived under test/, so a jar built from src could not load them; they now use the same functions from core-clojure.utils.case
 
 ## [2.5.2] - 2021-11-10
 ### Changed

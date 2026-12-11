@@ -31,14 +31,11 @@
     - `:updated` [string]: latest update datetime for the CorporatePurchase. ex: \"2020-03-26T19:32:35.418698+00:00\"
     - `:created` [string]: creation datetime for the CorporatePurchase. ex: \"2020-03-26T19:32:35.418698+00:00\""
   (:refer-clojure :exclude [get])
-  (:require [starkbank.utils.rest :refer [get-id get-page get-public-key
-                                          get-stream]]
-            [starkbank.utils.parse :refer [json-to-map transform-keys-to-kebab]]
+  (:require [starkbank.utils.rest :refer [get-id get-page get-stream]]
+            [starkbank.utils.signature :refer [signed-by-stark?]]
             [starkbank.settings :refer [credentials]]
-            [core-clojure.utils.case :refer [transform-keys-camel]]
-            [cheshire.core :as cheshire])
-  (:import [com.starkbank.ellipticcurve Ecdsa PublicKey Signature]
-           [com.starkbank.ellipticcurve.utils ByteString]))
+            [core-clojure.utils.case :refer [cast-keys-to-kebab json-to-map transform-keys-camel]]
+            [cheshire.core :as cheshire]))
 
 (defn- resource []
   "corporate-purchase")
@@ -137,11 +134,9 @@
    (-> (parse content signature @credentials)))
 
   ([content, signature, user]
-   (let [public-key (PublicKey/fromPem (get-public-key user))
-         stark-signature (Signature/fromBase64 (ByteString. (.getBytes signature)))]
-     (if (Ecdsa/verify content stark-signature public-key)
-       (transform-keys-to-kebab (json-to-map content))
-       (throw (IllegalArgumentException. "Provided signature and content do not match Stark Bank public key"))))))
+   (if (signed-by-stark? content signature user)
+     (cast-keys-to-kebab (json-to-map content))
+     (throw (IllegalArgumentException. "Provided signature and content do not match Stark Bank public key")))))
 
 (defn response
   "Helps you respond CorporatePurchase requests.
