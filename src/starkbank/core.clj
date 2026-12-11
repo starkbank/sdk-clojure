@@ -36,6 +36,7 @@
             [starkbank.event]
             [starkbank.event.attempt]
             [starkbank.webhook]
+            [starkbank.public-key]
             [starkbank.request]
             [starkbank.card-method]
             [starkbank.dynamic-brcode]
