@@ -33,6 +33,7 @@ is as easy as sending a text message to your client!
     - [PublicKeys](#query-stark-bank-public-keys): Public keys used by Stark Bank to sign its responses
     - [Invoices](#create-invoices): Reconciled receivables (dynamic PIX QR Codes)
     - [Deposits](#query-deposits): Other cash-ins (static PIX QR Codes, manual PIX, etc)
+    - [FixedInvestments](#create-fixedinvestments): Apply your balance in a CDI-indexed digital fixed income product
     - [Boletos](#create-boletos): Boleto receivables
     - [BoletoHolmes](#investigate-a-boleto): Boleto receivables investigator
     - [BrcodePayments](#pay-a-br-code): Pay Pix QR Codes
@@ -758,6 +759,107 @@ You can get a single log by its id.
 
 ```clojure
 (def log (starkbank.deposit.log/get "6532638269505536"))
+
+(println log)
+```
+
+## Create FixedInvestments
+
+You can apply your account balance in a CDI-indexed digital fixed income product by creating FixedInvestments.
+Investments can only be created on business days, from 10 AM to 4 PM, Brasília time (GMT-3), and the minimum amount is R$ 1,000.00.
+
+```clojure
+(def investments (starkbank.fixed-investment/create
+  [
+    {
+      :amount 100000
+      :type "deposit"
+      :tags ["reserve"]
+    }
+  ]))
+
+(doseq [investment investments]
+  (println investment))
+```
+
+## Query FixedInvestments
+
+You can query multiple FixedInvestments according to filters:
+
+```clojure
+(def investments (starkbank.fixed-investment/query
+  {
+    :after "2026-11-01"
+    :before "2026-11-30"
+    :status ["active" "voided"]
+    :limit 10
+  }))
+
+(doseq [investment investments]
+  (println investment))
+```
+
+## Get a FixedInvestment
+
+After its creation, information on a FixedInvestment may be retrieved by its id:
+
+```clojure
+(def investment (starkbank.fixed-investment/get "5747122364219392"))
+
+(println investment)
+```
+
+## Withdraw from FixedInvestments
+
+You can withdraw from one or more FixedInvestments by setting the amount that remains in each of them. The difference is withdrawn.
+Send 0 to withdraw everything. A partial withdrawal must withdraw at least R$ 1,000.00 and leave at least R$ 1,000.00 in the investment.
+
+```clojure
+(def investments (starkbank.fixed-investment/patch
+  [
+    {:id "5747122364219392" :amount 500000}
+    {:id "4876029183098880" :amount 0}
+  ]))
+
+(doseq [investment investments]
+  (println investment))
+```
+
+## Get the FixedInvestment position
+
+You can get the consolidated position of your FixedInvestments between two dates. Both dates are required:
+
+```clojure
+(def position (starkbank.fixed-investment/position
+  {
+    :after "2026-11-26"
+    :before "2027-11-26"
+  }))
+
+(println position)
+```
+
+## Query FixedInvestment logs
+
+Logs are pretty important to understand the life cycle of a FixedInvestment:
+
+```clojure
+(def logs (starkbank.fixed-investment.log/query
+  {
+    :investment-ids ["5747122364219392"]
+    :limit 10
+  }))
+
+(doseq [log logs]
+  (println log))
+```
+
+## Get a FixedInvestment log
+
+You can get a single FixedInvestment log by its id:
+
+```clojure
+(def log (starkbank.fixed-investment.log/get "5188438454173696"))
 
 (println log)
 ```
