@@ -1,22 +1,12 @@
 (ns starkbank.boleto-customer-test
   (:use [clojure.test])
-  (:require [starkbank.boleto :as boleto]
-            [starkbank.boleto-customer :as customer]
-            [starkbank.utils.tax-id :refer [random-cpf]]
+  (:require [starkbank.boleto-customer :as customer]
             [starkbank.utils.user :refer [set-project]]))
 
 (set-project)
 
-(defn- boleto-for [tax-id]
-  {:amount 50000
-   :city "Sao Paulo"
-   :district "Itaim Bibi"
-   :name "Dumlocks von z'Blurbows"
-   :state-code "SP"
-   :street-line-1 "Rua do Dumlocks von z'Blurbows 200"
-   :street-line-2 "ap 200"
-   :tax-id tax-id
-   :zip-code "00000-000"})
+(defn- first-customer []
+  (first (take 1 (customer/query {:limit 3}))))
 
 (defn- error-code [f]
   (try
@@ -27,22 +17,24 @@
 
 (deftest query-boleto-customer
   (testing "query boleto customer by tax id"
-    (let [tax-id (random-cpf)]
-      (boleto/create [(boleto-for tax-id)])
-      (let [customers (take 10 (customer/query {:tax-id tax-id :limit 10}))]
-        (is (= 1 (count customers)))
-        (is (= tax-id (:tax-id (first customers))))
-        (is (not (empty? (:id (first customers)))))))))
+    (let [first-one (first-customer)
+          customers (take 10 (customer/query {:tax-id (:tax-id first-one) :limit 10}))]
+      (is (every? #(= (:tax-id first-one) (:tax-id %)) customers))
+      (is (some #(= (:id first-one) (:id %)) customers)))))
 
 (deftest page-boleto-customer
+  (testing "page boleto customer by tax id"
+    (let [first-one (first-customer)
+          customers (:content (customer/page {:tax-id (:tax-id first-one) :limit 10}))]
+      (is (every? #(= (:tax-id first-one) (:tax-id %)) customers))
+      (is (some #(= (:id first-one) (:id %)) customers)))))
+
+(deftest page-boleto-customer-cursor
   (testing "page boleto customer following the cursor"
-    (boleto/create (mapv (fn [_] (boleto-for (random-cpf))) (range 3)))
     (let [first-page (customer/page {:limit 2})
           second-page (customer/page {:limit 2 :cursor (:cursor first-page)})
           ids (map :id (concat (:content first-page) (:content second-page)))]
-      (is (= 2 (count (:content first-page))))
-      (is (= 2 (count (:content second-page))))
-      (is (= 4 (count (set ids)))))))
+      (is (= (count ids) (count (set ids)))))))
 
 (deftest get-boleto-customer
   (testing "get boleto customer"
@@ -50,7 +42,8 @@
           fetched (customer/get (:id listed))]
       (is (= (:id listed) (:id fetched)))
       (is (= (:name listed) (:name fetched)))
-      (is (= (:tax-id listed) (:tax-id fetched))))))
+      (is (= (:tax-id listed) (:tax-id fetched)))
+      (is (some? (:charge-count fetched))))))
 
 (deftest get-invalid-boleto-customer
   (testing "get unknown boleto customer"

@@ -4,13 +4,13 @@
   The link never expires and cannot be revoked: send it only to the payer.
 
   ## Attributes (return-only):
-    - `:id` [string]: unique id of the link, 32 lowercase hex characters. ex: \"0123456789abcdef0123456789abcdef\"
-    - `:url` [string]: payer page. ex: \"https://boleto.starkbank.com/boletolink/0123456789abcdef0123456789abcdef\""
+    - `:id` [string]: unique id of the link, 32 lowercase hex characters. ex: \"0a1b2c3d4e5f60718293a4b5c6d7e8f9\"
+    - `:url` [string]: payer page. ex: \"https://my-workspace.sandbox.starkbank.com/boletolink/0a1b2c3d4e5f60718293a4b5c6d7e8f9\""
   (:require [starkbank.utils.rest :refer [post-raw]]
             [starkbank.settings :refer [credentials]]))
 
 (defn- payload [customer-id emails]
-  ;; The API rejects a null or empty emails list, so the key is left out when there is none.
+  ;; The key is left out when no email is given.
   (cond-> {:customer-id customer-id}
     (seq emails) (assoc :emails emails)))
 

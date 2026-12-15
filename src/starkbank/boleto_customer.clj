@@ -1,7 +1,6 @@
 (ns starkbank.boleto-customer
-  "The BoletoCustomer is the payer of your boletos. The Stark Bank API keeps one customer per tax ID in each workspace;
-  every new boleto for that tax ID updates the customer's name and address. BoletoCustomer is read-only:
-  use its id to create a boleto link with starkbank.boleto-link/create.
+  "The payer of your boletos. A BoletoCustomer is created with the first boleto issued to a tax ID and updated with
+  the name and address of the next boletos issued to it. Use its id to create a boleto link with starkbank.boleto-link/create.
 
   ## Attributes (return-only):
     - `:id` [string]: unique id of the customer. ex: \"5656565656565656\"
@@ -10,7 +9,8 @@
     - `:email` [string, default nil]: customer email. ex: \"tony@stark.com\"
     - `:phone` [string, default nil]: customer phone. ex: \"+5511999999999\"
     - `:tags` [list of strings]: list of strings for tagging. ex: [\"tony\", \"stark\"]
-    - `:address` [map]: customer address with :street-line1, :street-line2, :district, :city, :zip-code and :state-code"
+    - `:address` [map]: customer address with :street-line1, :street-line2, :district, :city, :zip-code and :state-code
+    - `:charge-count` [map]: number of boletos of this customer. Keys: :pending and :overdue. ex: {:pending 2, :overdue 1}"
   (:refer-clojure :exclude [get set])
   (:require [starkbank.utils.rest :refer [get-raw]]
             [starkbank.settings :refer [credentials]]))

@@ -931,7 +931,7 @@ You can also get a boleto holmes log by specifying its id.
 
 ## Query boleto customers
 
-The BoletoCustomer is the payer of your boletos. There is one customer per tax ID in each workspace, and each new boleto for that tax ID updates the customer's name and address.
+The payer of your boletos. A BoletoCustomer is created with the first boleto issued to a tax ID and updated with the name and address of the next boletos issued to it.
 
 ```clojure
 (def customers (starkbank.boleto-customer/query {
