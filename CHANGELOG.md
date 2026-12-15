@@ -24,6 +24,8 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - VerifiedAccount and VerifiedTransfer resources, with VerifiedAccount.Log
 - Clojure core dependencies
 - Request resource
+- BoletoCustomer resource
+- BoletoLink resource
 - CorporatePurchase.parse fetches up to 10 Stark public keys on every call and accepts a signature made by any of them; it skips a key the library cannot read, treats a malformed signature as invalid without requesting the keys, and raises an ex-info with the unknownError code when the key request fails or its response is unusable (except a 400 or 500 with a JSON object body, which raises the core's ex-info)
 ### Changed
 - Event.parse fetches up to 10 public keys instead of only the newest one
