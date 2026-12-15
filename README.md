@@ -35,6 +35,8 @@ is as easy as sending a text message to your client!
     - [Deposits](#query-deposits): Other cash-ins (static PIX QR Codes, manual PIX, etc)
     - [Boletos](#create-boletos): Boleto receivables
     - [BoletoHolmes](#investigate-a-boleto): Boleto receivables investigator
+    - [BoletoCustomer](#query-boleto-customers): Payers of your boletos
+    - [BoletoLink](#create-a-boleto-link): Payer page with every boleto of the payer
     - [BrcodePayments](#pay-a-br-code): Pay Pix QR Codes
     - [BoletoPayments](#pay-a-boleto): Pay Boletos
     - [UtilityPayments](#create-utility-payments): Pay Utility bills (water, light, etc.)
@@ -925,6 +927,58 @@ You can also get a boleto holmes log by specifying its id.
 (def log (starkbank.boleto-holmes.log/get "5656565656565656"))
 
 (println log)
+```
+
+## Query boleto customers
+
+The BoletoCustomer is the payer of your boletos. There is one customer per tax ID in each workspace, and each new boleto for that tax ID updates the customer's name and address.
+
+```clojure
+(def customers (starkbank.boleto-customer/query {
+  :tax-id "012.345.678-90"
+  :limit 10
+}))
+
+(doseq [customer customers]
+  (println customer))
+```
+
+## Page boleto customers
+
+You can also get the customers in pages of up to 100, following the cursor.
+
+```clojure
+(def result (starkbank.boleto-customer/page {:limit 2}))
+(def next-result (starkbank.boleto-customer/page {:limit 2 :cursor (:cursor result)}))
+
+(doseq [customer (:content result)]
+  (println customer))
+```
+
+## Get a boleto customer
+
+To get a single boleto customer by its id, run:
+
+```clojure
+(def customer (starkbank.boleto-customer/get "5656565656565656"))
+
+(println customer)
+```
+
+## Create a boleto link
+
+The boleto link is the page where the payer sees every boleto issued to them. Create it with the id of a boleto customer. The link shows every boleto of that payer, never expires and cannot be revoked: send it only to the payer. Calling it again for the same customer returns the same link. If you pass emails, the link is sent to each address on every call.
+
+```clojure
+(def link (starkbank.boleto-link/create "5656565656565656"))
+
+(println (:url link))
+```
+
+To send the link by email as well:
+
+```clojure
+(def link (starkbank.boleto-link/create "5656565656565656" ["tony@stark.com"]))
 ```
 
 ## Pay a BR Code
