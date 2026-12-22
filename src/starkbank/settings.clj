@@ -7,7 +7,7 @@
 
 
 (defn user
-  "sets a default user (project or organization) to be automatically used in all requests"
+  "sets a default user (project, organization or api-client) to be automatically used in all requests"
   [user]
   (reset! credentials user))
 
