@@ -28,6 +28,7 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - BoletoLink resource
 - CorporatePurchase.parse fetches up to 10 Stark public keys on every call and accepts a signature made by any of them; it skips a key the library cannot read, treats a malformed signature as invalid without requesting the keys, and raises an ex-info with the unknownError code when the key request fails or its response is unusable (except a 400 or 500 with a JSON object body, which raises the core's ex-info)
 - CostCenter resource with create, get, query, page, update and delete functions
+- ApiClient user
 ### Changed
 - Event.parse fetches up to 10 public keys instead of only the newest one
 - Event.parse skips a listed public key the library cannot read (invalid PEM, RSA, Ed25519, P-256, a DER of the wrong structure or an entry without content) instead of failing
