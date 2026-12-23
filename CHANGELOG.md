@@ -28,12 +28,14 @@ Given a version number MAJOR.MINOR.PATCH, increment:
 - BoletoLink resource
 - CorporatePurchase.parse fetches up to 10 Stark public keys on every call and accepts a signature made by any of them; it skips a key the library cannot read, treats a malformed signature as invalid without requesting the keys, and raises an ex-info with the unknownError code when the key request fails or its response is unusable (except a 400 or 500 with a JSON object body, which raises the core's ex-info)
 - CostCenter resource with create, get, query, page, update and delete functions
+- FixedInvestment resource with create, get, query, page, patch and position functions, and FixedInvestment log sub-resource
 ### Changed
 - Event.parse fetches up to 10 public keys instead of only the newest one
 - Event.parse skips a listed public key the library cannot read (invalid PEM, RSA, Ed25519, P-256, a DER of the wrong structure or an entry without content) instead of failing
 - Event.parse raises the invalid-signature error for a malformed signature without requesting the keys, instead of a raw exception
 - Event.parse raises an ex-info with the unknownError code when the public key response has no publicKeys list or is not JSON, when the request fails, or when a failed request has a body that is not a JSON object (except a 400 or 500 with a JSON object body, which raises the core's ex-info), so a failed fetch is never reported as an invalid signature
 - Event.parse raises an ex-info with the unknownError code, keeping the core's message, when the user, the environment or the private key is missing or invalid (for example "please set an environment"), where it raised the core's IllegalArgumentException; the core validates them inside the same call that requests the keys, so CorporatePurchase.parse behaves the same
+- starkcore to v0.3.0
 ### Deprecated
 - MerchantSession.purchase function, since card data must be sent directly from the front-end to the Stark Bank API
 ### Fixed
